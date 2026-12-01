@@ -1,0 +1,21 @@
+EURO FX - CHICAGO MERCANTILE EXCHANGE                                                                   Code-099741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   866,032:   230,074    372,784          0     48,836    167,229    629,006    544,031:    89,829     56,411
+BRITISH POUND - CHICAGO MERCANTILE EXCHANGE                                                             Code-096742
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   233,499:    70,999    103,303          0    100,363     10,835    210,009    197,459:    23,490     36,040
+JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE                                                              Code-097741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   390,361:   258,756    142,439          0     12,833    126,464    355,865    351,048:    34,496     39,313
+SWISS FRANC - CHICAGO MERCANTILE EXCHANGE                                                               Code-092741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   126,410:    33,456     41,737          0     65,015     22,220    114,759    102,202:    11,651     24,208
+CANADIAN DOLLAR - CHICAGO MERCANTILE EXCHANGE                                                           Code-090741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   358,186:   111,591    156,639          0    148,876     80,173    329,131    317,959:    29,055     40,227
+NZ DOLLAR - CHICAGO MERCANTILE EXCHANGE                                                                 Code-112741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   137,149:    17,291     80,536          0    100,933     28,025    132,519    130,082:     4,630      7,067
+AUSTRALIAN DOLLAR - CHICAGO MERCANTILE EXCHANGE                                                         Code-232741
+Commitments of Traders - Futures Only, November 17, 2026
+All  :   374,281:   149,727    291,540          0    172,185     37,925    321,912    329,465:    52,369     44,816
