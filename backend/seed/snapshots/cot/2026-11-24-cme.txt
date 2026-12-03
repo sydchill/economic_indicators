@@ -1,0 +1,18 @@
+EURO FX - CHICAGO MERCANTILE EXCHANGE                                                                   Code-099741
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   926,089:   233,159    356,063     59,388    546,400    452,576    838,947    868,027:    87,142     58,062
+BRITISH POUND - CHICAGO MERCANTILE EXCHANGE                                                             Code-096742
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   258,288:    66,393    103,006     19,084    151,018     98,804    236,495    220,894:    21,793     37,394
+JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE                                                              Code-097741
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   477,275:   272,624    132,906     21,309    151,453    286,342    445,386    440,557:    31,889     36,718
+SWISS FRANC - CHICAGO MERCANTILE EXCHANGE                                                               Code-092741
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   145,682:    36,148     40,183      9,663     88,992     71,658    134,803    121,504:    10,879     24,178
+CANADIAN DOLLAR - CHICAGO MERCANTILE EXCHANGE                                                           Code-090741
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   395,468:   111,745    146,716      4,825    251,886    204,047    368,456    355,588:    27,012     39,880
+NZ DOLLAR - CHICAGO MERCANTILE EXCHANGE                                                                 Code-112741
+Commitments of Traders - Futures Only, November 24, 2026
+All  :   170,016:    19,266     82,480      9,200    131,528     64,719    159,994    156,399:    10,022     13,617
