@@ -30,6 +30,9 @@
         <RouterLink :to="{ name: 'setups' }" class="navbar-item nav-link">
           Trade Setups
         </RouterLink>
+        <RouterLink :to="{ name: 'history' }" class="navbar-item nav-link">
+          Score History
+        </RouterLink>
       </div>
       <div class="navbar-end">
         <template v-if="auth.user">

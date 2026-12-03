@@ -41,6 +41,12 @@ const routes: RouteRecordRaw[] = [
   component: () => import('@/views/AssetScoresView.vue'),
   meta: { requiresAuth: true },
 },
+{ 
+  path: '/history', 
+  name: 'history', 
+  component: () => import('@/views/ScoreHistoryView.vue'), 
+  meta: { requiresAuth: true }, 
+}, 
 {
   path: '/setups',
   name: 'setups',

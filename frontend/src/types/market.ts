@@ -51,3 +51,17 @@ export interface PairScore {
   scored_at: string | null
   has_score: boolean
 }
+
+export interface ScoreHistoryPoint {
+  scored_at: string 
+  composite_score: number
+  bucket: Bucket
+}
+
+export interface AssetScoreHistory {
+  code: string
+  name: string
+  category: 'currency' | 'metal' | 'index'
+  currency?: string
+  history: ScoreHistoryPoint[]
+}
