@@ -48,6 +48,12 @@ const routes: RouteRecordRaw[] = [
   meta: { requiresAuth: true }, 
 }, 
 {
+  path: '/pair-history',
+  name: 'pair-history',
+  component: () => import('@/views/PairHistoryView.vue'),
+  meta: { requiresAuth: true },
+},
+{
   path: '/setups',
   name: 'setups',
   component: () => import('@/views/SetupsView.vue'),

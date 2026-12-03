@@ -1,5 +1,5 @@
 import { http } from './http'
-import type { AssetScore, PairScore, AssetScoreHistory } from '@/types/market'
+import type { AssetScore, PairScore, AssetScoreHistory, PairScoreHistory  } from '@/types/market'
 
 export async function listAssetScores(): Promise<AssetScore[]> {
   const { data } = await http.get<AssetScore[]>('/api/market/assets')
@@ -33,5 +33,19 @@ export async function getScoreHistory(
   const { data } = await http.get<AssetScoreHistory[]>('/api/market/scores/history', {
     params,
   })
+  return data
+}
+
+export async function getPairScoreHistory(
+  days?: number,
+  currency?: string,
+): Promise<PairScoreHistory[]> {
+  const params: Record<string, string> = {}
+  if (days) params.days = String(days)
+  if (currency) params.currency = currency
+  const { data } = await http.get<PairScoreHistory[]>(
+    '/api/market/pairs/history',
+    { params },
+  )
   return data
 }

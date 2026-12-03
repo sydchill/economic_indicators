@@ -65,3 +65,18 @@ export interface AssetScoreHistory {
   currency?: string
   history: ScoreHistoryPoint[]
 }
+
+export interface PairHistoryPoint {
+  scored_at: string
+  base_score: number
+  quote_score: number
+  differential: number
+  bucket: PairBucket
+}
+
+export interface PairScoreHistory {
+  symbol: string
+  base_currency: string
+  quote_currency: string
+  history: PairHistoryPoint[]
+}

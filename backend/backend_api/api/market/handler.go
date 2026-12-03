@@ -22,7 +22,106 @@ func (h *Handler) Routes() chi.Router {
 	r.Get("/pairs", h.ListPairs)
 	r.Get("/pairs/{symbol}", h.GetPair)
 	r.Get("/scores/history", h.GetScoreHistory)
+	r.Get("/pairs/history", h.GetPairScoreHistory)
 	return r
+}
+
+// ---------------------------------------------------------------
+// Pair score history (time-series per pair)
+// ---------------------------------------------------------------
+
+type PairHistoryPoint struct {
+	ScoredAt     string  `json:"scored_at"`
+	BaseScore    float64 `json:"base_score"`
+	QuoteScore   float64 `json:"quote_score"`
+	Differential float64 `json:"differential"`
+	Bucket       string  `json:"bucket"`
+}
+
+type PairScoreHistory struct {
+	Symbol        string             `json:"symbol"`
+	BaseCurrency  string             `json:"base_currency"`
+	QuoteCurrency string             `json:"quote_currency"`
+	History       []PairHistoryPoint `json:"history"`
+}
+
+// GET /api/market/pairs/history
+//
+// Returns the full differential time series for every pair that has at
+// least one row in market.pair_scores. Query params:
+//   ?days=30        — limit to the last N days (default: all)
+//   ?currency=EUR   — filter to pairs where either side matches
+func (h *Handler) GetPairScoreHistory(w http.ResponseWriter, r *http.Request) {
+	type row struct {
+		Symbol        string    `bun:"symbol"`
+		BaseCurrency  string    `bun:"base_currency"`
+		QuoteCurrency string    `bun:"quote_currency"`
+		ScoredAt      time.Time `bun:"scored_at"`
+		BaseScore     float64   `bun:"base_score"`
+		QuoteScore    float64   `bun:"quote_score"`
+		Differential  float64   `bun:"differential"`
+		Bucket        string    `bun:"bucket"`
+	}
+
+	q := `
+		SELECT p.symbol, p.base_currency, p.quote_currency,
+		       ps.scored_at, ps.base_score, ps.quote_score,
+		       ps.differential, ps.bucket
+		FROM market.pair_scores ps
+		JOIN market.pairs p ON p.id = ps.pair_id
+	`
+
+	args := []interface{}{}
+	where := []string{}
+	if daysStr := r.URL.Query().Get("days"); daysStr != "" {
+		if days, err := strconv.Atoi(daysStr); err == nil && days > 0 {
+			where = append(where, "ps.scored_at >= NOW() - INTERVAL '? days'")
+			args = append(args, days)
+		}
+	}
+	if ccy := r.URL.Query().Get("currency"); ccy != "" {
+		where = append(where, "(p.base_currency = ? OR p.quote_currency = ?)")
+		args = append(args, ccy, ccy)
+	}
+	if len(where) > 0 {
+		q += " WHERE " + strings.Join(where, " AND ")
+	}
+	q += " ORDER BY p.symbol, ps.scored_at ASC"
+
+	var rows []row
+	if err := h.db.NewRaw(q, args...).Scan(r.Context(), &rows); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+
+	grouped := make(map[string]*PairScoreHistory)
+	order := make([]string, 0)
+	for _, rw := range rows {
+		ph, ok := grouped[rw.Symbol]
+		if !ok {
+			ph = &PairScoreHistory{
+				Symbol:        rw.Symbol,
+				BaseCurrency:  rw.BaseCurrency,
+				QuoteCurrency: rw.QuoteCurrency,
+				History:       make([]PairHistoryPoint, 0),
+			}
+			grouped[rw.Symbol] = ph
+			order = append(order, rw.Symbol)
+		}
+		ph.History = append(ph.History, PairHistoryPoint{
+			ScoredAt:     rw.ScoredAt.UTC().Format("2006-01-02"),
+			BaseScore:    rw.BaseScore,
+			QuoteScore:   rw.QuoteScore,
+			Differential: rw.Differential,
+			Bucket:       rw.Bucket,
+		})
+	}
+
+	out := make([]*PairScoreHistory, 0, len(order))
+	for _, sym := range order {
+		out = append(out, grouped[sym])
+	}
+	writeJSON(w, 200, out)
 }
 
 // ---------------------------------------------------------------
