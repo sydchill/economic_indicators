@@ -223,8 +223,8 @@ function colorFor(symbol: string): string {
 const series = computed(() =>
   filteredPairs.value.map((pair) => ({
     name: pair.symbol,
-    data: pair.history.map((p, i) => ({
-      x: `${i + 1}`,
+    data: pair.history.map((p) => ({
+      x: p.scored_at,
       y: p.differential,
       base: p.base_score,
       quote: p.quote_score,

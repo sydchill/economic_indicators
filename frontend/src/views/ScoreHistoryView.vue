@@ -200,8 +200,8 @@ function colorFor(code: string): string {
 const series = computed(() => {
   return filteredAssets.value.map((asset) => ({
     name: asset.code,
-    data: asset.history.map((p, i) => ({
-      x: `${i + 1}`,
+    data: asset.history.map((p, i) => ({ 
+      x: p.scored_at,
       y: p.composite_score,
     })),
   }))
