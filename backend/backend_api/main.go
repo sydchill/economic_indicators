@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/go-chi/chi/middleware"
 	"github.com/go-chi/chi/v5"
 	"github.com/joho/godotenv"
 	"github.com/uptrace/bun"
@@ -39,6 +40,7 @@ func main() {
 	authH := auth.NewHandler(authSvc)
 	marketH := market.NewHandler(bunDB)
 	r := chi.NewRouter()
+	r.Use(middleware.Logger)
 	r.Get("/health", healthHandler(bunDB))
 	r.Mount("/api/auth", authH.Routes())
 	r.Mount("/api/market", marketH.Routes())
