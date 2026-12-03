@@ -3,6 +3,8 @@ package market
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -19,12 +21,113 @@ func (h *Handler) Routes() chi.Router {
 	r.Get("/assets/{code}", h.GetAsset)
 	r.Get("/pairs", h.ListPairs)
 	r.Get("/pairs/{symbol}", h.GetPair)
+	r.Get("/scores/history", h.GetScoreHistory)
 	return r
 }
 
 // ---------------------------------------------------------------
+// Score history (time-series per asset)
+// ---------------------------------------------------------------
+
+// ScoreHistoryPoint is one data point for one asset at one date.
+
+// ---------------------------------------------------------------
 // Asset scores
 // ---------------------------------------------------------------
+
+type ScoreHistoryPoint struct {
+	ScoredAt       string  `json:"scored_at"`
+	CompositeScore float64 `json:"composite_score"`
+	Bucket         string  `json:"bucket"`
+}
+
+// AssetScoreHistory groups all history points for one asset.
+type AssetScoreHistory struct {
+	Code     string              `json:"code"`
+	Name     string              `json:"name"`
+	Category string              `json:"category"`
+	Currency string              `json:"currency,omitempty"`
+	History  []ScoreHistoryPoint `json:"history"`
+}
+
+// GET /api/market/scores/history
+//
+// Returns the full composite-score time series for every asset that has
+// at least one score row. Query params:
+//   ?days=30   — limit to the last N days (default: all)
+//   ?class=currency — filter by asset class (optional)
+func (h *Handler) GetScoreHistory(w http.ResponseWriter, r *http.Request) {
+	type row struct {
+		Code           string  `bun:"code"`
+		Name           string  `bun:"name"`
+		Category       string  `bun:"category"`
+		Currency       *string `bun:"currency"`
+		ScoredAt       string  `bun:"scored_at"`
+		CompositeScore float64 `bun:"composite_score"`
+		Bucket         string  `bun:"bucket"`
+	}
+
+	q := `
+		SELECT a.code, a.name, a.category, a.currency,
+		       s.scored_at, s.composite_score, s.bucket
+		FROM market.asset_scores s
+		JOIN market.assets a ON a.id = s.asset_id
+	`
+
+	args := []interface{}{}
+	where := []string{}
+	if daysStr := r.URL.Query().Get("days"); daysStr != "" {
+		if days, err := strconv.Atoi(daysStr); err == nil && days > 0 {
+			where = append(where, "s.scored_at >= NOW() - INTERVAL '? days'")
+			args = append(args, days)
+		}
+	}
+	if class := r.URL.Query().Get("class"); class != "" {
+		where = append(where, "a.category = ?")
+		args = append(args, class)
+	}
+	if len(where) > 0 {
+		q += " WHERE " + strings.Join(where, " AND ")
+	}
+	q += " ORDER BY a.code, s.scored_at ASC"
+
+	var rows []row
+	if err := h.db.NewRaw(q, args...).Scan(r.Context(), &rows); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+
+	// Group by asset code
+	grouped := make(map[string]*AssetScoreHistory)
+	order := make([]string, 0)
+	for _, rw := range rows {
+		ah, ok := grouped[rw.Code]
+		if !ok {
+			ah = &AssetScoreHistory{
+				Code:     rw.Code,
+				Name:     rw.Name,
+				Category: rw.Category,
+				History:  make([]ScoreHistoryPoint, 0),
+			}
+			if rw.Currency != nil {
+				ah.Currency = *rw.Currency
+			}
+			grouped[rw.Code] = ah
+			order = append(order, rw.Code)
+		}
+		ah.History = append(ah.History, ScoreHistoryPoint{
+			ScoredAt:       rw.ScoredAt,
+			CompositeScore: rw.CompositeScore,
+			Bucket:         rw.Bucket,
+		})
+	}
+
+	out := make([]*AssetScoreHistory, 0, len(order))
+	for _, code := range order {
+		out = append(out, grouped[code])
+	}
+	writeJSON(w, 200, out)
+}
 
 // AssetScoreView carries the aggregate score AND the full drill-down
 // (category_scores + category_inputs) so the screen can render
