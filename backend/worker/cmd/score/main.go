@@ -153,7 +153,7 @@ func run(configPath, dateStr string, lookbackOverride int, apply, verbose bool) 
 		}
 
 		// Load latest observation per indicator (for this asset's currency)
-		obs, err := loadObservations(ctx, db, indConfigs, ac.Currency)
+		obs, err := loadObservations(ctx, db, indConfigs, code, ac.Currency)
 		if err != nil {
 			return fmt.Errorf("asset %s: %w", code, err)
 		}
@@ -276,6 +276,7 @@ func loadObservations(
 	ctx context.Context,
 	db *sql.DB,
 	cfgs []scoring.IndicatorConfig,
+	assetCode string,
 	currency string,
 ) (map[int64]*scoring.Observation, error) {
 	if len(cfgs) == 0 {
@@ -286,7 +287,7 @@ func loadObservations(
 		var obs *scoring.Observation
 		var err error
 		if strings.HasPrefix(ic.Slug, "cot.") {
-			obs, err = loadCOTObservation(ctx, db, currency)
+			obs, err = loadCOTObservation(ctx, db, assetCode)
 		} else {
 			obs, err = loadEconomicObservation(ctx, db, ic.IndicatorID, currency)
 		}

@@ -1,0 +1,9 @@
+E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE                                                            Code-13874A
+Commitments of Traders - Futures Only, December 01, 2026
+All  : 2,093,279:   284,238    325,648     78,783  1,462,857  1,546,541  1,825,878  1,950,972:   267,401    142,307
+NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE                                                               Code-209742
+Commitments of Traders - Futures Only, December 01, 2026
+All  :   332,018:    77,538     54,577     19,127    178,326    219,275    274,991    292,979:    57,027     39,038
+NIKKEI STOCK AVERAGE YEN DENOM - CHICAGO MERCANTILE EXCHANGE                                            Code-240743
+Commitments of Traders - Futures Only, December 01, 2026
+All  :    26,293:     6,015      5,801         13     14,218      9,891     20,246     15,705:     6,047     10,588
